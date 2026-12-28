@@ -2,13 +2,13 @@
 
 This guide explains how to create a React/TypeScript host using the DAMap library and how to customize the DAMap Application Boilerplate. The initial application can run locally without DAMapQL. Administration and workflow-driven portals are optional server-dependent extensions, not prerequisites for a new application.
 
-If you are starting with the existing boilerplate repository, follow its [root README](../README.md) and [installation guide](../INSTALL.md). The boilerplate intentionally excludes DAMap source; install the library once in each downstream application. Do not recreate the Vite project, repeat subtree installation in an already integrated application, or replace working configuration merely to follow this guide.
+If you are starting with the existing boilerplate repository, follow its [root README](../README.md) and [installation guide](../INSTALL.md). The boilerplate tracks DAMap as a Git submodule; initialize the recorded library commit after cloning. Do not recreate the Vite project, add a second integration or replace working configuration merely to follow this guide.
 
 ## Contents
 
 - [1. Architecture and responsibilities](#1-architecture-and-responsibilities)
 - [2. Create a host or use the boilerplate](#2-create-a-host-or-use-the-boilerplate)
-- [3. Add and maintain the DAMap subtree](#3-add-and-maintain-the-damap-subtree)
+- [3. Initialize and maintain the DAMap submodule](#3-initialize-and-maintain-the-damap-submodule)
 - [4. Dependencies and development tooling](#4-dependencies-and-development-tooling)
 - [5. Application folder structure](#5-application-folder-structure)
 - [6. Environment and authentication modes](#6-environment-and-authentication-modes)
@@ -68,7 +68,7 @@ For the empty local boilerplate, successful sign-in returns to the public homepa
 
 ## 2. Create a host or use the boilerplate
 
-**Existing boilerplate:** create a downstream application from the template or clone the boilerplate. Host configuration is present but the DAMap subtree is not included. Install the subtree using section 3 or the [installation guide](../INSTALL.md), then run `npm install` from the application root. Use `npm ci` on subsequent checkouts only when the subtree and matching committed lockfile are present.
+**Existing boilerplate:** create a downstream application from the template or clone the boilerplate with `--recurse-submodules`. Initialize the submodule using section 3 or the [installation guide](../INSTALL.md), then run `npm install` from the application root. Use `npm ci` on checkouts only when the submodule and matching committed lockfile are present.
 
 **New host from scratch:** if you need to reconstruct the foundation, use Node.js, npm, Git and a Vite React TypeScript starter. Ensure your Node version meets the installed tooling's requirements.
 
@@ -82,27 +82,40 @@ git commit -m "Create React TypeScript host"
 
 Keep the Vite root element and `/src/main.tsx` script in `index.html`. Remove starter demo UI and styles when replacing the landing page. All following commands run from the host repository root.
 
-## 3. Add and maintain the DAMap subtree
+## 3. Initialize and maintain the DAMap submodule
 
-The library source belongs at `src/libs/damap/`. Start with a clean working tree and unused destination for the initial add.
+The host tracks DAMap at `src/libs/damap/` using a Git submodule, with the library repository's `main` as the configured update branch. Git stores a compatible commit reference rather than a second copy of the library.
+
+For normal checkout or creation from the template:
 
 ```powershell
-git status --short
-git subtree add --prefix=src/libs/damap https://github.com/atherashraf/damap-lib.git main_v1 --squash
+git submodule update --init --recursive
+git submodule status
 ```
 
-Verify the subtree contains the DAMap sources, its `package.json`, and the public entry point and stylesheet. Once the subtree exists with the appropriate integration history, use pull for updates, not add:
+Confirm that `src/libs/damap/package.json` and the library sources are present before installing npm dependencies. Do not add DAMap again if the submodule is registered.
+
+To deliberately update DAMap, start with clean host and submodule working directories:
 
 ```powershell
-git status --short
-git subtree pull --prefix=src/libs/damap https://github.com/atherashraf/damap-lib.git main_v1 --squash
+git submodule update --remote src/libs/damap
 npm install
 npm run build
+git add src/libs/damap package.json package-lock.json
+git commit -m "Update DAMap library"
 ```
 
-Update from the tracked branch, review the changes, resolve any conflicts and commit dependency/lockfile changes. Keep application-specific code outside the subtree. Shared DAMap improvements should be contributed to the library rather than duplicated independently in each host.
+The normal update command restores the pinned version; `--remote` is for deliberate upgrades. Keep application-specific code outside the library directory. Commit and publish any shared library improvements in DAMap first, before recording the resulting commit in the application.
 
-Publish the boilerplate with its own Git history and no DAMap source. A new downstream application initializes the subtree after cloning or generating from the template. Thereafter preserve the downstream application's subtree integration history; a source-only copy may lose the merge metadata needed by `git subtree pull`.
+For a host created from scratch **without** a DAMap integration, add the submodule once after the initial host commit:
+
+```powershell
+git submodule add -b main https://github.com/atherashraf/damap-lib.git src/libs/damap
+git add .gitmodules src/libs/damap
+git commit -m "Integrate DAMap as Git submodule"
+```
+
+Do not ignore the submodule Git reference in the application. See [INSTALL.md](../INSTALL.md) for alternative approaches.
 
 ## 4. Dependencies and development tooling
 
@@ -119,7 +132,7 @@ The supplied host manifest uses a local file dependency, rather than the old npm
 }
 ```
 
-Run `npm install` after adding the subtree or changing dependencies. Use `npm ci` only for a downstream checkout that already includes the subtree and a matching committed lockfile. The Git subtree supplies source code; the local npm dependency links that source and lets npm resolve its dependencies and peer requirements.
+Run `npm install` after initializing the DAMap submodule or changing dependencies. Use `npm ci` for a checkout that already includes the submodule and a matching committed lockfile. The Git submodule supplies source at its recorded commit; the local npm dependency links that source and lets npm resolve its dependencies and peer requirements.
 
 The `file:` entry alone does not declare every peer in the host manifest. Modern npm can resolve compatible required peers, but optional peers and application-specific imports may still need explicitly declared packages. Declare direct host dependencies (React, MUI, React Router and any other packages actually imported by the host) with versions compatible with the DAMap peer ranges. Keep React and React DOM aligned and avoid duplicate React runtimes.
 
@@ -131,7 +144,7 @@ npm ls --all
 
 Do not copy a historical list of fixed package versions into an already working application. Use the current DAMap manifest and host lockfile. For unresolved peer conflicts, inspect the range reported by npm and align the relevant versions rather than masking conflicts with `--legacy-peer-deps`. If MUI's date adapter imports `date-fns/addDays`, install the compatible `date-fns` version required by that adapter.
 
-A registry-distributed DAMap package is an alternative only if the publisher, package version, public exports, stylesheet and host import integration are verified. The current source-based host cannot switch by changing the dependency declaration alone. See [INSTALL.md](../INSTALL.md#option-b--npm-package-optional) for the conditional package-consumer process.
+A registry-distributed DAMap package is an alternative only if the publisher, package version, public exports, stylesheet and host import integration are verified. The current source-based host cannot switch by changing the dependency declaration alone. See [INSTALL.md](../INSTALL.md#published-npm-package) for the conditional package-consumer process.
 
 ### 4.2 Consistent aliases
 
@@ -182,7 +195,7 @@ export default defineConfig({
 });
 ```
 
-Keep the Node tooling configuration (`tsconfig.node.json`) aligned with the configuration files that exist, including `vite.config.ts` and `vitest.config.ts` if used. Keep the current ESLint flat configuration and React Hooks rules. If the host lints only application code, exclude `src/libs/damap/**` explicitly; otherwise maintain the library's ESLint compatibility as well. This does not remove the subtree from the TypeScript build.
+Keep the Node tooling configuration (`tsconfig.node.json`) aligned with the configuration files that exist, including `vite.config.ts` and `vitest.config.ts` if used. Keep the current ESLint flat configuration and React Hooks rules. If the host lints only application code, exclude `src/libs/damap/**` explicitly; otherwise maintain the library's ESLint compatibility as well. This does not remove the imported DAMap source from the TypeScript build.
 
 ### 4.3 Optional Vitest setup
 
@@ -206,6 +219,10 @@ Use a browser-like test environment (such as jsdom, installed separately) when t
 ```text
 damap-boilerplate/
 ├── public/                            # Host branding and public assets
+├── .gitmodules                        # DAMap submodule URL, path and branch
+├── Dockerfile                          # Build frontend and serve with Nginx
+├── docker-compose.yml                  # Frontend container and backend reachability
+├── nginx.conf                          # SPA and upstream routes
 ├── docs/
 │   ├── app_bootstrap_README.md
 │   └── app_bootstrap_architecture.webp
@@ -246,7 +263,7 @@ damap-boilerplate/
 │   │       ├── WorkflowGuideDialog.tsx
 │   │       └── SyncExternalStoreGuideDialog.tsx
 │   ├── libs/
-│   │   └── damap/                      # Added in downstream app; not shipped
+│   │   └── damap/                      # Git submodule; pinned DAMap commit
 │   ├── App.tsx
 │   ├── main.tsx
 │   └── vite-env.d.ts                   # If used for environment declarations
@@ -852,7 +869,7 @@ The local and server cases are separate; the latter require reachable services a
 | Symptom | What to check |
 | --- | --- |
 | `Couldn't resolve date-fns/addDays` | Check the selected MUI date adapter and its compatible date-fns peer dependency. Install it when required. |
-| Missing DAMap import or stylesheet | Verify subtree, local dependency, CSS export and Vite/TypeScript aliases. |
+| Missing DAMap import or stylesheet | Verify the initialized submodule, local dependency, CSS export and Vite/TypeScript aliases. |
 | Missing peer or incompatible React version | Compare the library's peer ranges against host direct dependencies and lockfile. |
 | Vite reports another dev process for the project | Reuse the running server or stop it normally before starting a replacement. |
 | No AppVM available on first render | Check the first import in main.tsx and the single registerAppVM call. |
@@ -860,6 +877,10 @@ The local and server cases are separate; the latter require reachable services a
 | Local tools trigger server requests | Ensure no server-dependent tool, layer, portal or workflow is activated without its services. |
 | WebStorm flags `interface`, duplicate imports or missing pages inside guide examples | Check template-literal boundaries and .tsx file type. Run `npx tsc --noEmit -p tsconfig.app.json`; if it passes, inspect IDE language injection rather than removing React StrictMode. |
 | Portal selector keeps loading | Check session identity, portal initialization, configured backend and API responses. |
-| Production refresh returns 404 | Configure SPA fallback for application routes and API forwarding separately. |
+| Production refresh returns 404 | Configure SPA fallback for application routes and API forwarding separately. See [DEPLOYMENT.md](../DEPLOYMENT.md). |
 
 The complete boilerplate should provide a small, working application foundation. Leave application-specific portals, workflows, spatial editing tools, domain services and branding to its downstream applications.
+
+## Container deployment
+
+See [DEPLOYMENT.md](../DEPLOYMENT.md) for the multi-stage Docker build, Nginx same-origin routing to the existing DAMapQL service on host port 8998, and runtime verification.

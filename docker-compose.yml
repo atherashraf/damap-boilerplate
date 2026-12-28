@@ -1,0 +1,29 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_APP_NAME: "${VITE_APP_NAME:-DAMap Application}"
+        VITE_APP_SUBTITLE: "${VITE_APP_SUBTITLE:-Application Boilerplate}"
+        VITE_APP_LOGO_URL: "${VITE_APP_LOGO_URL:-}"
+        VITE_APP_COPYRIGHT: "${VITE_APP_COPYRIGHT:-}"
+        VITE_DEFAULT_MAP_EXTENT: "${VITE_DEFAULT_MAP_EXTENT:-6800000,2700000,8600000,4500000}"
+        VITE_BING_MAPS_KEY: "${VITE_BING_MAPS_KEY:-}"
+
+    ports:
+      - "${FE_BIND_IP:-127.0.0.1}:${FE_HOST_PORT:-5176}:80"
+
+    # DAMapQL is already running on the Docker host at port 8998.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    restart: unless-stopped
+
+    # Check the frontend process independently of DAMapQL availability.
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s

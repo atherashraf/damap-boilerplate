@@ -1,0 +1,4 @@
+[submodule "src/libs/damap"]
+	path = src/libs/damap
+	url = https://github.com/atherashraf/damap-lib.git
+	branch = main

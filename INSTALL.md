@@ -1,91 +1,36 @@
-# Install DAMap and start an application
+# Install and maintain DAMap
 
-The DAMap Application Boilerplate is a host application foundation, not a bundled copy of the DAMap framework. This repository deliberately does not include `src/libs/damap/`. Each downstream application installs the compatible library.
+The standard boilerplate now includes DAMap as a **Git submodule at `src/libs/damap`**, tracking `main`. Git stores the exact library commit used by the application and a `.gitmodules` entry.
 
-## Choose an installation method
+## Recommended installation: Git submodule
 
-| Method | DAMap source | Status for this boilerplate |
-| --- | --- | --- |
-| **A. Git subtree + npm install** | Versioned source under `src/libs/damap/`; local npm package | Recommended, matches the existing host imports and aliases |
-| **B. npm package** | Authorized published package under `node_modules/` | Optional, requires a compatible release and a package-compatible host |
-
-Do not install both variants of DAMap into the same application. They must not create separate AppVM registries, React contexts or duplicate library instances.
-
-## Prepare the boilerplate repository (maintainer only)
-
-If you are publishing the source-only boilerplate itself, extract the starter archive into the empty project root, review the files and create your initial commit without installing DAMap in that checkout:
+### Clone a new application
 
 ```powershell
-git init -b main
-git add .
-git status --short
-git commit -m "Initial DAMap application boilerplate"
-```
-
-Create an empty GitHub repository named `damap-boilerplate` and, if it does not already have an origin, add its URL and push:
-
-```powershell
-git remote add origin https://github.com/atherashraf/damap-boilerplate.git
-git push -u origin main
-```
-
-The maintainer's checkout stays free of DAMap source. To test the installation, create a separate downstream repository or clone of the published boilerplate. Do not publish the downstream test subtree back to the template.
-
-## Before installation
-
-Install a compatible Node.js version, npm and Git with `git subtree`. Check the host project's `package.json`, any Node version configuration and tooling requirements before choosing a version.
-
-```powershell
-node --version
-npm --version
-git --version
-```
-
-Create a new application repository using the GitHub boilerplate template, or clone it. If cloning rather than using the template, replace the placeholder URLs with your actual repositories. Create the new remote application repository empty before adding it here.
-
-```powershell
-git clone "YOUR_BOILERPLATE_REPOSITORY_URL" my-app
+git clone --recurse-submodules https://github.com/atherashraf/damap-boilerplate.git my-app
 cd my-app
-git remote rename origin boilerplate
-git remote add origin "YOUR_NEW_APPLICATION_REPOSITORY_URL"
 ```
 
-If you created the application with the GitHub template, clone that new application repository instead; its origin is already configured. You do not need to rename or add another origin.
-
-Ensure your repository has at least one commit and no pending changes:
+If using your existing repository or one created with the GitHub template, clone that repository with `--recurse-submodules`. If necessary, initialize from an existing checkout:
 
 ```powershell
-git log -1 --oneline
-git status --short
-```
-
-If this is a manually created project without Git history, initialize Git, add the host files and commit them first. Do not commit local environment files, credentials, IDE settings, build output or node_modules.
-
-## Option A — Git subtree (recommended)
-
-### 1. Install DAMap source
-
-From the application root, with a clean working tree and no existing subtree at the destination:
-
-```powershell
-git subtree add --prefix=src/libs/damap https://github.com/atherashraf/damap-lib.git main_v1 --squash
-```
-
-This is a full repository URL; a separately configured `damap-lib` Git remote is unnecessary. The compatible library revision must contain the recent local/server authentication configuration, local LoginForm, portal registry and CustomToolManager APIs used by the host. Changes made locally in another application need to be synchronized to the shared DAMap source first. You may use a validated compatible DAMap tag or revision instead of the branch when you need a reproducible release baseline.
-
-Verify the library is present:
-
-```powershell
+git submodule update --init --recursive
+git submodule status
 Test-Path src/libs/damap/package.json
 ```
 
-Expected: `True`. After subtree installation, the library files and subtree integration history are part of the downstream application's Git repository, not the original boilerplate repository.
+The final check should return `True`. If the submodule is private, the developer or build system must have permission to fetch the library.
 
-If the destination already exists and has a valid subtree integration history, do not add it again. See [Updating DAMap](#updating-damap).
+If you are repurposing the boilerplate clone into a new independent repository, set your own origin before pushing:
 
-### 2. Install npm dependencies
+```powershell
+git remote rename origin boilerplate
+git remote add origin YOUR_APPLICATION_REPOSITORY_URL
+```
 
-The supplied host manifest must retain its local library dependency:
+### Install npm dependencies
+
+The host uses the local library package:
 
 ```json
 {
@@ -95,42 +40,31 @@ The supplied host manifest must retain its local library dependency:
 }
 ```
 
-Keep the other existing host dependencies. Run npm commands from the application root, not inside the subtree.
+Install from the application root. Keep all other application dependencies.
 
 ```powershell
 npm install
 npm ls damap react react-dom @mui/material react-router-dom
 ```
 
-The subtree operation obtains the source; npm links the local package and resolves its dependency tree. The host manifest is based on the supplied GeoCAD dependency versions, explicitly declares the MUI/Emotion/Router imports and date-fns adapter dependency, and includes Vitest. The lockfile is deliberately generated in the downstream application after the library is present. Required peer dependencies may be resolved by npm, but optional peers and packages directly imported by the host may require explicit declarations. Use versions compatible with the current DAMap peer ranges. Do not conceal dependency conflicts with `--legacy-peer-deps`.
+A fresh downstream checkout with an initialized submodule and matching committed lockfile can instead use `npm ci`. Commit the manifest and lockfile together after dependency changes. Do not run npm install before the library is checked out.
 
-Commit the resulting application `package.json` and `package-lock.json` as appropriate. A source-only boilerplate may not have a finalized local-package lockfile until a downstream application first installs the library. On subsequent checkouts that already contain the subtree and a matching committed lockfile, use:
+Modern npm resolves required peers when possible; optional peers and direct application imports may need explicit dependencies. Inspect the current DAMap manifest and host lockfile before changing MUI/React/Router versions. If an adapter requires `date-fns`, retain the compatible dependency. Do not routinely use `--legacy-peer-deps`, which can conceal conflicts.
 
-```powershell
-npm ci
-```
+The uploaded host manifest already declares the local DAMap path, React and date-fns, and includes Vitest. It is retained unchanged to avoid invalidating the existing lockfile. Consider explicitly declaring the MUI, Emotion and Router packages at your currently installed compatible versions if your host imports them directly. If React Testing Library is used only for tests, it may be moved into devDependencies in a separate dependency change. Regenerate and commit the lockfile when changing the manifest.
 
-Do not run npm install or npm ci in a fresh source-only boilerplate with its local file dependency unresolved.
-
-### 3. Set up environment and run
-
-If no local environment file exists, copy the complete configuration template:
+### Environment and development
 
 ```powershell
 Copy-Item .env.example .env.development.local
-```
-
-Customize application identity, map extent and optional branding. The provided development configuration sets `VITE_AUTH_MODE=local`, so you can use the application without DAMapQL. Start Vite:
-
-```powershell
 npm run dev
 ```
 
-Open the printed URL, then select **Sign in → Sign In Locally**. The empty local boilerplate stays on the public getting-started homepage after sign-in; server-only Administration and MapApi are not initialized in local mode.
+Skip the copy if the local file already exists. In a development run, `VITE_AUTH_MODE=local` enables the synthetic local identity without a backend login. Set `VITE_AUTH_MODE=server` and use service URLs/ports for backend-connected development; for example, `VITE_APP_PORT=8998`, `VITE_MAP_PORT=8998` and `VITE_MAP_ENDPOINT=/api` if compatible with your development backend routing. If the backend only handles unprefixed endpoints, use the backend-compatible endpoint or a development proxy. Production Docker configuration is separate.
 
-A client-only map may still need external basemaps or local input data. Backend-managed layers, workflows and real server authentication require their configured services.
+Do not expose secrets through `VITE_*` variables. Keep local environment files outside Git. Local authentication is not allowed in production; it does not issue backend credentials.
 
-### 4. Verify and commit
+### Verify
 
 ```powershell
 npx tsc --noEmit -p tsconfig.app.json
@@ -139,98 +73,69 @@ npm test
 npm run build
 ```
 
-The starter tests cover the import-order and dependency-path contracts, not a fully running DAMap instance. Verify the homepage, light and dark themes, sign-in/logout, developer guides and portal creation. Review `git status`; commit only the intended application and dependency changes. Preserve the subtree commit history and push to the new application's remote, not to the boilerplate template.
+Lint focuses on the host application. DAMap is maintained and linted in its own repository; the host still compiles the DAMap modules it imports. Verify local login and all relevant server-mode behavior.
 
-## Option B — npm package (optional)
+## Maintain the submodule
 
-This section describes the package-consumer alternative. **It is not a verified drop-in installation for the source-based boilerplate as shipped.** Use this approach only after validating an authorized DAMap package release and adapting the application to its published interfaces.
+The supplied configuration is:
 
-### 1. Verify the available package
-
-The assumed unscoped package name is `damap`; use the actual authorized package name and registry if different. A package with the same name on a public registry is not sufficient evidence that it is the correct DAMap library.
-
-For a configured registry and a candidate package:
-
-```powershell
-npm view damap name version repository peerDependencies exports
+```ini
+[submodule "src/libs/damap"]
+    path = src/libs/damap
+    url = https://github.com/atherashraf/damap-lib.git
+    branch = main
 ```
 
-Verify the publisher/repository, compatible version, peer dependencies, JavaScript and type exports, stylesheet export and licensing/access requirements. If no compatible authorized package is published, use Option A.
+Commit both `.gitmodules` and the submodule reference; do not ignore `src/libs/damap`. Inspect `git ls-files --stage src/libs/damap`: mode `160000` identifies the submodule gitlink.
 
-### 2. Adapt and install the registry-based dependency
-
-Start with a fresh downstream application that has not added the subtree. Prepare a package-compatible version of the host. Replace the existing `"damap": "file:src/libs/damap"` dependency with the verified release. For example, after substituting the actual authorized version for `VERIFIED_VERSION`:
-
-```powershell
-npm install damap@VERIFIED_VERSION
-```
-
-If the verified package uses a different scope or name, substitute that package and update the host imports accordingly. Install compatible host dependencies as required, including any optional peers your application actually uses.
-
-### 3. Align the import contracts
-
-The subtree-based host uses:
-
-```tsx
-import { useAppVM } from "@/libs/damap";
-import PortalVM from "@damap/app/portals/PortalVM";
-import "damap/damap.css";
-```
-
-For a registry package:
-- Replace imports of the local source entry with the verified package's public entry, for example `import { useAppVM } from "damap"` if it is exported.
-- Replace direct `@damap/...` imports with verified public package exports. Do not assume that every internal subpath is exported. If necessary, extend the DAMap public API and publish a compatible version before switching.
-- Align TypeScript, Vite and Vitest aliases; the `@/` host alias remains useful, but aliases pointing to an absent `src/libs/damap/` must be removed or migrated.
-- Verify the public stylesheet path and declarations.
-- Ensure only one DAMap package instance is loaded so all MapVM/AppVM contexts and registries are shared.
-
-Changing the dependency alone is insufficient. Migrate and build the application and its instructional examples as a coherent package-consumer variant.
-
-### 4. Configure and verify
-
-If absent, create the local environment file from `.env.example`, then run the same type checking, lint, build and local runtime checks as in Option A. Do not describe the package option as supported until this verification passes.
-
-## Updating DAMap
-
-### Existing subtree-based application
-
-Commit or stash pending work and run:
+For a routine checkout, `git submodule update --init --recursive` restores the pinned commit. To deliberately upgrade:
 
 ```powershell
 git status --short
-git subtree pull --prefix=src/libs/damap https://github.com/atherashraf/damap-lib.git main_v1 --squash
+git -C src/libs/damap status --short
+git submodule update --remote src/libs/damap
 npm install
 npm run build
+git add src/libs/damap package.json package-lock.json
+git commit -m "Update DAMap library"
 ```
 
-Pull from the release/branch that matches your baseline, review the changes and commit the lockfile. Do not run an initial subtree add again, and do not push application-specific code or subtree changes back to the library unintentionally. Shared library contributions should go through the DAMap repository's normal review process.
+Start clean in both repositories. Review the new library commit, validate the application, then push the host commit. If you change the DAMap source inside the submodule, commit and publish that work in the DAMap repository first, then commit the resulting reference in the host. Otherwise downstream checkouts may not be able to fetch the pinned commit.
 
-### npm-package application
+### Initialize only when absent
 
-Review the authorized release and migration requirements, then install the target verified package version and rebuild. Commit both the manifest and lockfile. Do not run subtree commands in the package-consumer variant.
+If building a separate host from scratch which does not already contain a DAMap submodule, commit the host foundation first, then:
 
-## Environment and security
-
-The `.env.example` file lists the supported application identity, branding, authentication, map extent and API variables. Commented entries are optional; activate them when they are needed by the deployment. Copy the file rather than editing the committed template with environment-specific secrets.
-
-```text
-.env.example              # Commit the generic configuration reference
-.env.development.local    # Developer override; do not commit
+```powershell
+git submodule add -b main https://github.com/atherashraf/damap-lib.git src/libs/damap
+npm install
+git add .gitmodules src/libs/damap package.json package-lock.json
+git commit -m "Integrate DAMap as Git submodule"
 ```
 
-Include `.env*.local` in `.gitignore`. Vite client variables (`VITE_*`) are exposed to the browser, so they must not contain credentials, JWTs, secrets or signing keys. Local mode is for development only; production builds must use server authentication and the backend must enforce authorization independently.
+This is unnecessary for a clone of the current boilerplate. A transient download failure can be retried after checking for partial files; optionally use `--depth 1` to reduce a first clone. Do not delete an existing submodule containing changes.
 
-## Troubleshooting
+## Alternative methods
 
-| Symptom | Resolution |
-| --- | --- |
-| npm cannot locate `src/libs/damap` | The fresh boilerplate has not installed the subtree. Complete Option A step 1 first. |
-| Git subtree destination already exists | Verify its integration history; if already installed, use pull. Do not overwrite the folder. |
-| ESLint or TypeScript cannot resolve `@damap/...` | Confirm the subtree and aliases, or complete the registry-import migration. |
-| Peer dependency conflict | Compare host dependencies to the current DAMap peer ranges. |
-| Cannot resolve `date-fns/addDays` | Install the compatible date-fns version required by the selected MUI adapter. |
-| WebStorm flags code inside guide example strings | Verify the .tsx/template literals and run the actual compiler; IDE inspections alone are not a build failure. |
-| Local sign-in unexpectedly enters Administration | Check development mode and conditional registration in AppBootstrap. |
-| Vite reports another process | Reuse the printed server URL or stop the existing process normally before restarting. |
+### Git subtree
 
-See the [root README](README.md) for customizing the application, and the [detailed bootstrap guide](docs/app_bootstrap_README.md) for the architecture.
+For a **separate host without an existing DAMap submodule**, a subtree incorporates the source directly into the application repository:
+
+```powershell
+git subtree add --prefix=src/libs/damap https://github.com/atherashraf/damap-lib.git main --squash
+npm install
+```
+
+For a host that already uses a subtree, update it from its actual tracked branch, using `git subtree pull --prefix=src/libs/damap <repository-url> <branch> --squash`. Do not mix subtree and submodule at the same path. Migrating an existing integration requires an explicit clean migration and validation.
+
+### Published npm package
+
+An authorized registry-distributed DAMap release can be an alternative for package consumers. It is not a verified drop-in replacement for this source-based host. First verify the publisher, package name, version, peer ranges, public exports, declarations and CSS export. Then prepare a package-compatible host (without the submodule at that path) and install the verified release, for example `npm install damap@VERIFIED_VERSION` where the placeholder is the actual compatible version.
+
+Replace local `@/libs/damap` imports and any `@damap/...` source imports with supported package exports, and align TypeScript/Vite/Vitest aliases. Do not install a different public package with the same name or create two DAMap runtime instances. Build and test this variant before using it.
+
+## Deploy the frontend
+
+Docker deployment requires an initialized submodule and a matching committed root lockfile. For the Nginx reverse proxy and separate DAMapQL host topology, see [DEPLOYMENT.md](DEPLOYMENT.md). The production build uses same-origin `/api`, not the development API port.
+
+See [README.md](README.md) and the [detailed bootstrap guide](docs/app_bootstrap_README.md) for application extension.
