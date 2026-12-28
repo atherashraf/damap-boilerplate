@@ -21,7 +21,7 @@ export default function GuideCard({
             variant="outlined"
             sx={{ p: { xs: 2.25, sm: 2.75 }, borderRadius: 2.5, display: "flex" }}
         >
-            <Stack direction="row" spacing={1.75} alignItems="flex-start" sx={{ width: "100%" }}>
+            <Stack direction="row" spacing={1.75} sx={{alignItems: "flex-start", width: "100%" }}>
                 <Box
                     sx={{
                         flexShrink: 0, width: 42, height: 42,

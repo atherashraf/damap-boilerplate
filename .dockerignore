@@ -1,0 +1,30 @@
+# Git metadata (including the .git file inside the DAMap submodule)
+.git
+**/.git
+
+# Local dependencies and generated output
+node_modules
+**/node_modules
+dist
+dist-ssr
+coverage
+**/coverage
+*.tsbuildinfo
+**/*.tsbuildinfo
+
+# IDE files and logs
+.idea
+.vscode
+**/.idea
+**/.vscode
+*.log
+.DS_Store
+
+# Private/local configuration is not copied into the image.
+# Compose supplies explicit non-secret build args.
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Do NOT exclude src/libs/damap — npm ci needs the checked-out source.

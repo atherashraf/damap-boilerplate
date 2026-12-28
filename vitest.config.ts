@@ -1,13 +1,38 @@
-import { defineConfig, mergeConfig } from "vitest/config";
-import viteConfig from "./vite.config.ts";
+import {
+    configDefaults,
+    defineConfig,
+    mergeConfig,
+} from "vitest/config";
+
+import viteConfig from "./vite.config";
 
 export default mergeConfig(
     viteConfig,
     defineConfig({
         test: {
+            globals: true,
             environment: "node",
-            include: ["src/test/**/*.{test,spec}.{ts,tsx}"],
+
+            include: [
+                "src/**/*.{test,spec}.{ts,tsx}",
+            ],
+
+            exclude: [
+                ...configDefaults.exclude,
+                "src/libs/**",
+                "src/**/*.integration.{test,spec}.{ts,tsx}",
+            ],
+
+            server: {
+                deps: {
+                    inline: ["geostyler-legend", "ol"],
+                },
+            },
+
             testTimeout: 15000,
+
+            clearMocks: true,
+            restoreMocks: true,
         },
     }),
 );

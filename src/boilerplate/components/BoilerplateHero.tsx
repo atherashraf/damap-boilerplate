@@ -26,10 +26,13 @@ export default function BoilerplateHero() {
     return (
         <Paper variant="outlined" sx={{ p: { xs: 3, md: 4 }, borderRadius: 3 }}>
             <Stack
-                direction={{ xs: "column", sm: "row" }}
+
                 spacing={3}
-                alignItems={{ xs: "flex-start", sm: "center" }}
-                justifyContent="space-between"
+                sx={{
+                    direction: {xs: "column", sm: "row"},
+                    alignItems: {xs: "flex-start", sm: "center"},
+                    justifyContent: "space-between"
+                }}
             >
                 <Stack spacing={1.25} sx={{ flex: 1 }}>
                     <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>

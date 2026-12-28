@@ -14,8 +14,9 @@ export default function GuideCode({ code, label }: { code: string; label?: strin
     };
     return (
         <Box sx={{ border: 1, borderColor: "divider", borderRadius: 2, overflow: "hidden" }}>
-            <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}
-                sx={{ px: 1.5, py: 0.5, borderBottom: 1, borderColor: "divider" }}>
+            <Stack direction="row"  spacing={1}
+                sx={{ px: 1.5, py: 0.5, borderBottom: 1, borderColor: "divider",
+                    alignItems:"center", justifyContent:"space-between" }}>
                 <Typography variant="caption" color="text.secondary" aria-live="polite" sx={{ overflowWrap: "anywhere" }}>
                     {label || "Example"}{feedback && ` · ${feedback}`}
                 </Typography>
