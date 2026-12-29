@@ -3,6 +3,7 @@ import GuideDialog, { type GuideDialogProps } from "../components/GuideDialog";
 import GuideCode from "../components/GuideCode";
 import GuideFlow from "../components/GuideFlow";
 import CustomToolsGuide from "../components/CustomToolsGuide";
+import GridImplementationGuide from "../components/GridImplementationGuide";
 
 const mapPage = `import MapView from "@damap/components/map/MapView";
 import { useLayoutVM } from "@damap/app/layout/useLayoutVM";
@@ -222,6 +223,10 @@ export default function DAMapGuideDialog(props: GuideDialogProps) {
                         </Typography>
                     </Stack>
                 ),
+            },
+            {
+                label: "Grid Implementation",
+                content: <GridImplementationGuide />,
             },
         ]} />
     );
