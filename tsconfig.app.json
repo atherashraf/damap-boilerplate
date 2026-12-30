@@ -19,7 +19,8 @@
     /* Path aliases — MUST match vite.config.ts */
     "paths": {
       "@/*": ["./src/*"],
-      "@damap/*": ["./src/libs/damap/*"]
+      "@damap/*": ["./src/libs/damap/*"],
+      "@damap_update/*": ["./src/libs/damap_update/*"]
     },
 
     /* Linting */
