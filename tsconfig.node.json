@@ -39,7 +39,10 @@
 
     "src/test/**/*.ts",
     "src/test/**/*.tsx",
-
+    "src/types/**/*.d.ts",
+    "src/libs/damap/types/**/*.d.ts",
+    "src/vite-env.d.ts"
+  ,
     "src/**/*.test.ts",
     "src/**/*.test.tsx",
     "src/**/*.spec.ts",
