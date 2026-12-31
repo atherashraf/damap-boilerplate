@@ -267,6 +267,7 @@ damap-boilerplate/
 │   ├── App.tsx
 │   ├── main.tsx
 │   └── vite-env.d.ts                   # If used for environment declarations
+├── tests/                              # Unit, component, integration and optional smoke tests
 ├── .env.development.local              # Personal local configuration
 ├── .gitignore
 ├── eslint.config.js
@@ -831,7 +832,7 @@ npm run build
 npm run dev
 ```
 
-Vitest is configured in the starter, and `npm test` runs the basic source-contract tests under `src/test/`. A further inheritance test can be useful once all DAMap modules and test environment dependencies are available:
+Vitest is configured in the starter, and `npm test` runs the basic source-contract tests under `tests/unit/`. A further inheritance test can be useful once all DAMap modules and test environment dependencies are available:
 
 ```ts
 import { expect, test } from "vitest";
@@ -843,7 +844,7 @@ test("host AppVM extends BaseAppVM", () => {
 });
 ```
 
-Place the test in the host's configured test directory, for example `src/Bootstrap.test.ts`. Do not import the bootstrap module merely to test inheritance; it initializes global runtime state.
+Place the test in the host's configured test directory, for example `tests/unit/Bootstrap.test.ts`. Do not import the bootstrap module merely to test inheritance; it initializes global runtime state.
 
 ### 12.2 Acceptance checklist
 

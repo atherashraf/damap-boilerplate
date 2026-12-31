@@ -114,10 +114,10 @@ export default function FrameworkGuideDialog(props: GuideDialogProps) {
                         <Typography variant="h6">Check the application before publishing</Typography>
                         <GuideCode label="Validation commands" code={checks} />
                         <Typography variant="body2" color="text.secondary">
-                            Shared test infrastructure belongs in src/test; domain-specific tests
-                            belong in portal __tests__ folders. Unit tests run without DAMapQL.
+                            Shared test infrastructure belongs in tests/helpers; domain-specific tests
+                            belong in the appropriate root-level tests directory. Unit tests run without DAMapQL.
                             Integration tests use a separate non-production backend and environment
-                            configuration. Follow src/test/test_readme.md.
+                            configuration. Follow tests/README.md.
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
                             Check local and server authentication, map readiness, custom tool cleanup,

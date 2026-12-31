@@ -39,8 +39,10 @@ Replace the placeholder URL. Skip this step when your application already has th
 
 ```powershell
 npm install
+or 
+npm ci
 ```
-
+Use `npm install` when intentionally adding or updating dependencies.
 Use `npm ci` instead on a fresh checkout with the matching committed `package-lock.json`. Keep the root manifest and lockfile in Git; Docker requires both. The package uses `"damap": "file:src/libs/damap"`, so initialize the submodule before installing.
 
 ### 4. Configure the development environment
@@ -62,13 +64,51 @@ Open the URL printed by Vite. Follow the Getting Started and Extending your appl
 ### 6. Verify the application
 
 ```powershell
-npx tsc --noEmit -p tsconfig.app.json
+npx tsc -b
 npm run lint
 npm test
 npm run build
 ```
 
 The included tests check application bootstrap contracts; add domain and integration tests as necessary. Check local login/logout, both themes, guide dialogs and portal routing. For server mode, also verify actual backend authorization and page permissions.
+
+### 7. Run integration and smoke tests (Optional)
+
+The boilerplate provides standardized testing infrastructure
+using Vitest and Playwright.
+
+For backend integration testing, configure the test environment
+and start DAMapQL:
+
+```powershell
+npm run test:integration
+```
+
+For browser smoke testing, install Chromium once:
+
+```powershell
+npx playwright install chromium
+```
+
+Start the application:
+
+```powershell
+npm run dev
+```
+
+In a separate terminal, run:
+
+```powershell
+npm run test:smoke
+npm run test:smoke:headed
+```
+
+Application-specific smoke tests belong under `tests/smoke/`.
+The directory is intentionally empty in a fresh boilerplate project.
+
+See the [Application Testing Guide](tests/README.md) for
+testing architecture, configuration and execution instructions.
+
 
 ## Make it your application
 
@@ -111,6 +151,9 @@ Docker is a production build: it requires server authentication and a reachable 
 
 ## Further documentation
 
+
 - [INSTALL.md](INSTALL.md): submodule, dependency management and alternative installation modes.
 - [DEPLOYMENT.md](DEPLOYMENT.md): Docker, Nginx, DAMapQL routing and troubleshooting.
 - [Application bootstrap guide](docs/app_bootstrap_README.md): application architecture, environment, authentication and portal integration.
+- [Application Testing Guide](tests/README.md): Unit,
+  component, integration and Playwright smoke testing.

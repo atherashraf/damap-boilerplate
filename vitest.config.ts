@@ -14,13 +14,15 @@ export default mergeConfig(
             environment: "node",
 
             include: [
-                "src/**/*.{test,spec}.{ts,tsx}",
+                "tests/unit/**/*.{test,spec}.{ts,tsx}",
+                "tests/components/**/*.{test,spec}.{ts,tsx}",
             ],
 
             exclude: [
                 ...configDefaults.exclude,
                 "src/libs/**",
-                "src/**/*.integration.{test,spec}.{ts,tsx}",
+                "tests/**/*.integration.{test,spec}.{ts,tsx}",
+                "tests/**/*.smoke.{test,spec}.{ts,tsx}",
             ],
 
             server: {

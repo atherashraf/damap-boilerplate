@@ -9,7 +9,7 @@ const read = (relativePath: string) =>
 
 describe("Application bootstrap contract", () => {
     it("loads the DAMap bootstrap before mounting React", () => {
-        const source = read("../main.tsx");
+        const source = read("../../src/main.tsx");
 
         const bootstrap = source.indexOf(
             'import "./app/AppBootstrap"',

@@ -363,7 +363,7 @@ npm run build
 ```
 
 For backend integration, prepare a non-production test environment as
-described in [Testing](../src/test/test_readme.md), then run
+described in [Testing](../tests/README.md), then run
 `npm run test:integration`. Check local sign-in, server authentication,
 routes, map commands and both themes as applicable.
 

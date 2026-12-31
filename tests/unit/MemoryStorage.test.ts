@@ -5,7 +5,7 @@ import {
     it,
 } from "vitest";
 
-import { MemoryStorage } from "./memoryStorage";
+import { MemoryStorage } from "../helpers/memoryStorage";
 
 describe("MemoryStorage", () => {
     let storage: MemoryStorage;

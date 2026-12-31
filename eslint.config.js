@@ -215,7 +215,7 @@ export default defineConfig([
       '**/*.test.{ts,tsx}',
       '**/*.spec.{ts,tsx}',
       '**/__tests__/**/*.{ts,tsx}',
-      'src/test/**/*.{ts,tsx}',
+      'tests/**/*.{ts,tsx}',
     ],
 
     languageOptions: {

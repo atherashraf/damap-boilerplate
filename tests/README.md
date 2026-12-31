@@ -1,64 +1,57 @@
-
 # DAMap Application Testing Guide
 
 The DAMap boilerplate provides a standardized testing
 foundation for application logic, ViewModels, services,
 authentication and workflow integration.
 
-Testing is divided into two independent environments:
-
-- Unit Testing — does not require DAMapQL.
-- Integration Testing — requires a running DAMapQL instance.
+Testing is organized into unit, component, integration and optional
+browser smoke tests, all outside application source.
 
 ## 1. Testing Architecture
 
-Shared testing infrastructure is centralized under
-`src/test/`, while application-specific tests remain
-inside their respective modules or portals.
-
 ```text
-src/
-├── test/
-│   ├── setup.ts
-│   ├── memoryStorage.ts
+tests/
+├── unit/
 │   ├── Bootstrap.test.ts
-│   ├── MemoryStorage.test.ts
-│   ├── DamapQL.integration.test.ts
-│   └── test_readme.md
-│
-└── portals/
-    └── YourPortal/
-        ├── services/
-        ├── vm/
-        ├── pages/
-        └── __tests__/
-            ├── PortalVM.test.ts
-            └── TaskService.integration.test.ts
+│   └── MemoryStorage.test.ts
+├── components/                        # Add when needed
+├── integration/
+│   └── DamapQL.integration.test.ts
+├── smoke/                             # Optional Playwright suite
+├── helpers/
+│   ├── setup.ts
+│   └── memoryStorage.ts
+└── README.md
 ```
 
-Each portal remains responsible for its own tests.
+For application-specific tests, add a portal subfolder inside the
+appropriate category, e.g. `tests/unit/your-portal/`.
+No application tests belong under `src/`.
 
 ## 2. Test Configurations
 
-| Configuration | Purpose | Backend Required |
-|---|---|---|
-| vitest.config.ts | Unit and mocked tests | No |
-| vitest.integration.config.ts | Service integration tests | Yes |
+| Configuration                   | Purpose                           | Backend Required       |
+|---------------------------------|-----------------------------------|------------------------|
+| vitest.config.ts                | Unit and component tests (mocked) | No                     |
+| vitest.integration.config.ts    | Service integration tests         | Yes                    |
+| playwright.config.ts            | Browser smoke tests               | Depends on application |
 
-Both configurations inherit the existing Vite
+Both Vitest configurations inherit the existing Vite
 configuration, including path aliases and plugins.
 
-Tests inside src/libs/ are excluded because reusable
-library tests belong to their respective libraries.
+Vitest discovers unit and component tests under `tests/unit` and
+`tests/components`, and integration tests under `tests/integration`
+using the respective configurations. Playwright smoke tests are not
+discovered by Vitest. Library-owned tests remain in their own repositories.
 
 ## 3. Naming Conventions
 
-| File | Purpose |
-|---|---|
-| *.test.ts | Unit testing |
-| *.test.tsx | React component testing |
-| *.integration.test.ts | Integration testing |
-| __tests__/ | Module-specific test directory |
+| File                  | Purpose                            |
+|-----------------------|------------------------------------|
+| *.test.ts             | Unit testing                       |
+| *.test.tsx            | React component testing            |
+| *.integration.test.ts | Integration testing                |
+| *.smoke.spec.ts       | Browser smoke testing (Playwright) |
 
 The corresponding .spec.ts and .spec.tsx naming
 conventions are also supported.
@@ -81,7 +74,7 @@ Typical examples include:
 
 ```typescript
 import { describe, expect, it } from "vitest";
-import { MemoryStorage } from "./memoryStorage";
+import { MemoryStorage } from "../helpers/memoryStorage";
 
 describe("MemoryStorage", () => {
     it("stores a value", () => {
@@ -113,7 +106,7 @@ npm run test:watch
 Run an individual test:
 
 ```powershell
-npm run test -- src/test/MemoryStorage.test.ts
+npm run test -- tests/unit/MemoryStorage.test.ts
 ```
 
 Direct Vitest execution:
@@ -178,7 +171,7 @@ Do not commit .env.test.local.
 
 The integration configuration automatically executes:
 
-    src/test/setup.ts
+    tests/helpers/setup.ts
 
 This file is responsible for:
 
@@ -239,7 +232,7 @@ npm run test:integration
 Run a specific integration test:
 
 ```powershell
-npm run test:integration -- src/test/DamapQL.integration.test.ts
+npm run test:integration -- tests/integration/DamapQL.integration.test.ts
 ```
 
 Direct Vitest execution:
@@ -255,7 +248,7 @@ application-specific authentication integration test.
 
 Suggested location:
 
-    src/portals/YourPortal/__tests__/Auth.integration.test.ts
+    tests/integration/your-portal/Auth.integration.test.ts
 
 ```typescript
 import {
@@ -312,39 +305,39 @@ and records as required.
 
 ## 10. Portal-Specific Testing
 
-Each portal should maintain its own test directory.
+Group each portal’s tests by test category:
 
 ```text
-portals/
-└── YourPortal/
-    ├── YourPortalVM.ts
-    ├── YourPortalConfig.tsx
-    ├── services/
-    ├── pages/
-    └── __tests__/
-        ├── PortalVM.test.ts
-        ├── TaskService.integration.test.ts
-        └── Workflow.integration.test.ts
+tests/
+├── unit/your-portal/
+│   └── PortalVM.test.ts
+├── components/your-portal/
+│   └── PortalPage.test.tsx
+└── integration/your-portal/
+    ├── TaskService.integration.test.ts
+    └── Workflow.integration.test.ts
 ```
 
 Run unit tests for a specific portal:
 
 ```powershell
-npm run test -- src/portals/YourPortal/__tests__
+npm run test -- tests/unit/your-portal
 ```
 
 Run integration tests for a specific portal:
 
 ```powershell
-npm run test:integration -- src/portals/YourPortal/__tests__
+npm run test:integration -- tests/integration/your-portal
 ```
 
 ## 11. React Component Testing
 
 The default environment is Node.js.
 
-For React component tests requiring browser DOM
-support, install a compatible jsdom dependency:
+Place React component tests under `tests/components/`.
+For tests requiring browser DOM support, use the compatible jsdom
+and Testing Library dependencies already installed. If jsdom is
+missing, install a compatible version:
 
 ```powershell
 npm install -D jsdom
@@ -360,18 +353,89 @@ of the component test file:
 The Node compatibility setup is not intended
 to simulate a complete browser or OpenLayers rendering.
 
-## 12. Testing Best Practices
+## 12. Browser Smoke Testing — Playwright
+
+Playwright verifies the running application in a real browser.
+The boilerplate includes `@playwright/test`, `playwright.config.ts`
+and smoke-test scripts in `package.json`.
+
+### Test Location
+
+Place application-specific browser tests in `tests/smoke/`.
+Use the naming convention `*.smoke.spec.ts`, for example:
+
+```text
+tests/smoke/
+└── YourPortal.smoke.spec.ts
+```
+
+Playwright discovers these tests independently of Vitest.
+
+### Browser Installation (One Time per Machine)
+
+From the repository root:
+
+```powershell
+npm ci
+npx playwright install chromium
+```
+
+The Playwright package is installed by npm. Chromium is downloaded
+separately and should not be committed to Git.
+
+### Environment Configuration
+
+Ensure the Playwright base URL matches the running frontend.
+For the boilerplate development server on port 5176, set the
+following in `.env.test.local` if the default differs:
+
+```dotenv
+PLAYWRIGHT_BASE_URL=http://localhost:5176
+```
+
+Start the backend if required, then start the frontend:
+
+```powershell
+npm run dev
+```
+
+### Execution
+
+In a separate terminal at the repository root:
+
+```powershell
+# All smoke tests (headless)
+npm run test:smoke
+
+# Visible Chromium browser
+npm run test:smoke:headed
+
+# Interactive Playwright UI
+npm run test:smoke:ui
+
+# Run a specific smoke test file
+npm run test:smoke -- tests/smoke/YourPortal.smoke.spec.ts
+```
+
+The boilerplate provides the testing infrastructure, not
+application-specific smoke scenarios. If `tests/smoke/` is empty,
+Playwright has no tests to run. Add a smoke test before executing
+the suite.
+
+Keep browser test credentials private and use non-production systems.
+
+## 13. Testing Best Practices
 
 - Keep unit tests independent of DAMapQL.
 - Mock external dependencies in unit tests.
 - Use explicitly named integration tests.
-- Keep portal-specific tests within their own portals.
+- Keep portal-specific tests in their category subfolders under `tests/`.
 - Use a dedicated test backend and database.
 - Prepare and clean up integration test fixtures.
 - Avoid dependencies on test execution order.
 - Never expose credentials or authentication tokens.
 
-## 13. Validation Before Commit
+## 14. Validation Before Commit
 
 ```powershell
 npm run lint
@@ -385,3 +449,26 @@ When the test backend is available:
 npm run test:integration
 ```
 
+When browser smoke tests are available, install Chromium once:
+
+```powershell
+npx playwright install chromium
+```
+
+Start the frontend (and the test backend if required):
+
+```powershell
+npm run dev
+```
+
+Run the smoke suite in a separate terminal from the repository root:
+
+```powershell
+npm run test:smoke
+# Or run with the browser visible
+npm run test:smoke:headed
+```
+
+Only run this step after adding at least one `*.smoke.spec.ts` file
+under `tests/smoke/`. An empty smoke directory is expected in a
+fresh boilerplate project.
