@@ -3,6 +3,8 @@ import GuideDialog, { type GuideDialogProps } from "../components/GuideDialog";
 import GuideCode from "../components/GuideCode";
 import GuideFlow from "../components/GuideFlow";
 import CustomToolsGuide from "../components/CustomToolsGuide";
+import MapLayersGuide from "../components/MapLayersGuide";
+import MapCustomizationGuide from "../components/MapCustomizationGuide";
 import GridImplementationGuide from "../components/GridImplementationGuide";
 
 const mapPage = `import MapView from "@damap/components/map/MapView";
@@ -39,6 +41,8 @@ function MapControls() {
 
         void mapVM.whenReady().then(vm => {
             if (active) vm.zoomToMapExtent();
+        }).catch((error: unknown) => {
+            if (active) console.error("Map initialization failed", error);
         });
 
         return () => { active = false; };
@@ -81,45 +85,6 @@ useEffect(() => {
     return () => mapVM.off("mapReady", handler);
 }, [mapVM]);`;
 
-const overlay = `// In a map-aware handler, after the map is ready:
-await mapVM.whenReady();
-
-mapVM.createOverlayLayer(
-    "boundary",
-    geoJSON,
-    "Boundary"
-);
-
-// Remove only the overlay created by your application:
-mapVM.removeOverlayLayer("boundary");`;
-
-const daLayer = `// Requires a DAMapQL layer UUID and configured backend.
-await mapVM.whenReady();
-
-await mapVM.addDALayer({
-    uuid: layerUUID,
-    visible: true,
-    groupName: "Application Layers",
-});
-
-// Query the registry or remove the layer when needed.
-const record = mapVM.getLayerRecord(layerUUID);
-mapVM.removeDALayer(layerUUID);`;
-
-const toolExample = `// Existing MapVM APIs, available after readiness:
-const toolbar = mapVM.getMapToolbar();
-const left = mapVM.getLeftDrawerRef();
-const right = mapVM.getRightDrawerRef();
-const bottom = mapVM.getBottomDrawerRef();
-
-// Use only for a layer supported by the attribute table.
-if (mapVM.canOpenAttributeTable()) {
-    mapVM.openAttributeTable();
-}
-
-const selection = mapVM.getSelectionLayer();
-const manager = mapVM.getLayerManager();`;
-
 export default function DAMapGuideDialog(props: GuideDialogProps) {
     return (
         <GuideDialog {...props} title="DAMap Implementation Guide" tabs={[
@@ -156,7 +121,8 @@ export default function DAMapGuideDialog(props: GuideDialogProps) {
                         <Typography variant="h6">Embed MapView in a portal page</Typography>
                         <Typography color="text.secondary" variant="body2">
                             Give the map a resolved height, using the layout outlet for full-workspace pages.
-                            Do not add another MapVMProvider around MapView.
+                            Do not add another MapVMProvider around MapView. Use the Customization tab
+                            to hide the default toolbar and add custom map controls.
                         </Typography>
                         <GuideCode label="MapPage.tsx" code={mapPage} />
                         <Typography variant="h6">Three initialization modes</Typography>
@@ -187,24 +153,7 @@ export default function DAMapGuideDialog(props: GuideDialogProps) {
             },
             {
                 label: "Layers",
-                content: (
-                    <Stack spacing={2}>
-                        <Typography variant="h6">Use the appropriate layer type</Typography>
-                        <Typography variant="body2" color="text.secondary">
-                            Base layers provide background maps. DA layers reference backend datasets.
-                            Overlay layers represent client-side GeoJSON or external spatial services.
-                            LayerManager connects wrapper objects to their OpenLayers rendering layers.
-                        </Typography>
-                        <Typography variant="subtitle2">Client-side GeoJSON overlay</Typography>
-                        <GuideCode label="geoJSON: IGeoJSON" code={overlay} />
-                        <Typography variant="subtitle2">Backend-managed DA layer</Typography>
-                        <GuideCode label="layerUUID: string" code={daLayer} />
-                        <Typography variant="body2" color="text.secondary">
-                            createWMSLayer and createWFSLayer are also available through MapVM.
-                            Consult the layer guide for their configuration and projection requirements.
-                        </Typography>
-                    </Stack>
-                ),
+                content: <MapLayersGuide />,
             },
             {
                 label: "Custom Tools",
@@ -212,17 +161,7 @@ export default function DAMapGuideDialog(props: GuideDialogProps) {
             },
             {
                 label: "Customization",
-                content: (
-                    <Stack spacing={2}>
-                        <Typography variant="h6">Use the existing managers and controls</Typography>
-                        <GuideCode code={toolExample} />
-                        <Typography variant="body2" color="text.secondary">
-                            MapVM also provides setCustomIdentifyRenderer, getLayerStyleManager,
-                            and the layer analytics manager. Keep your domain logic in the host application;
-                            consult the Map View and Layers developer references for API details.
-                        </Typography>
-                    </Stack>
-                ),
+                content: <MapCustomizationGuide />,
             },
             {
                 label: "Grid Implementation",

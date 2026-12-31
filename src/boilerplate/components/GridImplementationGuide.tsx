@@ -67,7 +67,7 @@ const openSelected = () => {
             <IconButton size="small" onClick={event => {
                 event.stopPropagation();
                 openTask(row);
-            }}>
+            }} onDoubleClick={event => event.stopPropagation()}>
                 <FolderOpenIcon fontSize="small" />
             </IconButton>
         </Tooltip>
@@ -153,7 +153,7 @@ export default function GridImplementationGuide() {
             </Typography>
             <GuideCode label="Selection, actions and status chips" code={actions} />
             <Alert severity="warning">
-                Read-only mode disables inline editing, not backend authorization.
+                Read-only mode disables inline editing, not backend authorization. Keep rowId and the primary key stable across refreshes; clear or revalidate the selection before operating on reloaded data.
                 Only load records the current user is authorized to access. Custom actions
                 and optional delete callbacks must enforce permissions independently.
             </Alert>

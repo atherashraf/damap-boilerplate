@@ -12,7 +12,7 @@ import PortalGuideDialog from "../dialogs/PortalGuideDialog";
 const steps = [
     {
         title: "Configure your application", path: "src/app/AppBootstrap.ts",
-        description: "Set the application name, subtitle, branding, map extent and authentication settings. Use environment variables for deployment-specific values.",
+        description: "Copy .env.example to .env.development.local and set the application name, branding, map extent and authentication settings. AppBootstrap resolves these options before React mounts.",
         Icon: SettingsRounded,
     },
     {
@@ -37,7 +37,7 @@ const steps = [
         Icon: HomeOutlined,
     },
     {
-        title: "Connect backend services", path: ".env.development",
+        title: "Connect backend services", path: ".env.development.local",
         description: "Configure DAMapQL endpoints and switch VITE_AUTH_MODE to server when backend authentication is needed. Local sign-in is development-only.",
         Icon: DnsOutlined,
     },
