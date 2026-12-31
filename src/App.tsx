@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
-import type { PaletteMode } from "@mui/material";
-import { CssBaseline, ThemeProvider } from "@mui/material";
+import { CssBaseline, ThemeProvider, type PaletteMode } from "@mui/material";
 import { BrowserRouter } from "react-router-dom";
 import { useAppVM } from "@/libs/damap";
 import DASnackbar from "@damap/components/base/DASnackbar";
