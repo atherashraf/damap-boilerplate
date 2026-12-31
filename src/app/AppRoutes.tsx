@@ -14,6 +14,7 @@ import { Suspense, useEffect, useSyncExternalStore } from "react";
 import AuthPage from "@/portals/auth/AuthPage";
 import HomePage from "@/portals/HomePage";
 import { isLocalAuthMode } from "@damap/config";
+import BoilerplateContainer from "@/boilerplate/BoilerplateContainer.tsx";
 
 interface AppRoutesProps {
     toggleMode: () => void;
@@ -67,6 +68,10 @@ export default function AppRoutes({ toggleMode }: AppRoutesProps) {
                 {/* Public application home and login, not portal routes. */}
                 <Route path="/" element={<HomePage />} />
                 <Route path="/login" element={<AuthPage />} />
+                <Route
+                    path="/developer-guide"
+                    element={<BoilerplateContainer />}
+                />
                 {!isLocalAuthMode() && (
                     <>
                         <Route path="/reset-password" element={<AuthPage mode="reset" />} />
