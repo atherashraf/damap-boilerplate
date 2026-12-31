@@ -5,6 +5,11 @@ import { fileURLToPath, URL } from "node:url";
 export default defineConfig({
     plugins: [react()],
 
+    server: {
+        port: 5176,
+        strictPort: true,
+    },
+
     resolve: {
         alias: {
             // Application source
